@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Connexion / Inscription</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex justify-center items-center min-h-screen">
+  <div class="bg-white p-6 rounded-2xl shadow-lg w-96">
+    <h1 class="text-2xl font-bold text-center mb-4">Mon compte</h1>
+
+    <!-- Toggle Inscription / Connexion -->
+    <div class="flex justify-center gap-4 mb-4">
+      <button id="btnLogin" class="text-blue-500 font-bold">Connexion</button>
+      <button id="btnRegister" class="text-gray-500">Inscription</button>
+    </div>
+
+    <!-- Formulaire Connexion -->
+    <form id="loginForm" class="space-y-3">
+      <input type="text" id="identifier" placeholder="Nom ou Email" class="w-full px-3 py-2 border rounded-xl">
+      <input type="password" id="password" placeholder="Mot de passe" class="w-full px-3 py-2 border rounded-xl">
+      <button type="submit" class="w-full bg-blue-500 text-white py-2 rounded-xl">Se connecter</button>
+    </form>
+
+    <!-- Formulaire Inscription -->
+    <form id="registerForm" class="space-y-3 hidden">
+      <input type="text" id="nom" placeholder="Nom" class="w-full px-3 py-2 border rounded-xl">
+      <input type="text" id="prenom" placeholder="Prénom" class="w-full px-3 py-2 border rounded-xl">
+      <input type="email" id="email" placeholder="Email" class="w-full px-3 py-2 border rounded-xl">
+      <input type="password" id="regPassword" placeholder="Mot de passe" class="w-full px-3 py-2 border rounded-xl">
+      <button type="submit" class="w-full bg-green-500 text-white py-2 rounded-xl">S’inscrire</button>
+    </form>
+
+    <p id="message" class="text-center mt-4 text-red-500"></p>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const registerForm = document.getElementById("registerForm");
+    const btnLogin = document.getElementById("btnLogin");
+    const btnRegister = document.getElementById("btnRegister");
+    const message = document.getElementById("message");
+
+    btnLogin.addEventListener("click", () => {
+      loginForm.classList.remove("hidden");
+      registerForm.classList.add("hidden");
+      btnLogin.classList.add("text-blue-500"); btnRegister.classList.remove("text-blue-500");
+    });
+
+    btnRegister.addEventListener("click", () => {
+      loginForm.classList.add("hidden");
+      registerForm.classList.remove("hidden");
+      btnRegister.classList.add("text-blue-500"); btnLogin.classList.remove("text-blue-500");
+    });
+
+    // Connexion
+    loginForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const identifier = document.getElementById("identifier").value;
+      const password = document.getElementById("password").value;
+
+      const res = await fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password })
+      });
+      const result = await res.json();
+      if(res.ok) window.location.href = "crud.html";
+      else message.innerText = result.message;
+    });
+
+    // Inscription
+    registerForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const nom = document.getElementById("nom").value;
+      const prenom = document.getElementById("prenom").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("regPassword").value;
+
+      const res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nom, prenom, email, password })
+      });
+      const result = await res.json();
+      if(res.ok) {
+  message.style.color = "green";
+  message.innerText = result.message;
+  registerForm.reset();
+  window.location.reload(); // Recharge la page après inscription
+      } else message.innerText = result.message;
+    });
+    
+  </script>
+    // --- Affichage dynamique de la liste des utilisateurs ---
+    async function afficherUtilisateurs() {
+      const res = await fetch("http://localhost:3000/users");
+      if (!res.ok) return;
+      const users = await res.json();
+      let html = '<h2 class="text-lg font-bold mb-2">Utilisateurs inscrits :</h2><ul class="mb-2">';
+      users.forEach(u => {
+        html += `<li>${u.nom} ${u.prenom} (${u.email})</li>`;
+      });
+      html += '</ul>';
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      document.querySelector('.bg-white').appendChild(div);
+    }
+    // Appelle la fonction au chargement de la page
+    afficherUtilisateurs();
+</body>
+</html>
